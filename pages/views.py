@@ -1,34 +1,32 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from .models import Note
 
-# Create your views here.
 
+@login_required
 def addPageView(request):
-    items = request.session.get('items', [])
-
     if request.method == 'POST':
         item = request.POST.get('content', '').strip()
 
         if len(item) > 0:
-            items.append(item)
+            Note.objects.create(
+                owner=request.user,
+                content=item
+            )
 
-        items = items[-10:]
-        request.session['items'] = items
-
-    return render(request, 'pages/index.html', {'items': items})
+    return redirect('/')
 
 
+@login_required
 def erasePageView(request):
-    items = request.session.get('items', [])
-
     if request.method == 'POST':
-        items = []
-        request.session['items'] = items
+        Note.objects.filter(owner=request.user).delete()
 
-    return render(request, 'pages/index.html', {'items': items})
+    return redirect('/')
 
 
+@login_required
 def homePageView(request):
-    # Use sessions to store notes between requests
-    items = request.session.get('items', [])
+    items = Note.objects.filter(owner=request.user)
 
     return render(request, 'pages/index.html', {'items': items})
