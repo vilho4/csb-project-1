@@ -18,7 +18,7 @@
 
         <ul>
             {% for item in items %}
-                <li>{{ item.content }}</li>
+            <a href="/note?id={{ item.id }}">{{ item.content }}</a>
             {% endfor %}
         </ul>
 

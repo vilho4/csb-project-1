@@ -1,5 +1,6 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from .models import Note
 
 
@@ -30,3 +31,22 @@ def homePageView(request):
     items = Note.objects.filter(owner=request.user)
 
     return render(request, 'pages/index.html', {'items': items})
+
+
+@login_required
+def notePageView(request):
+    note_id = request.GET.get('id')
+
+    #FLAW 1: Broken Access Control
+    note = get_object_or_404(Note, pk=note_id)
+
+    #FIX: Verify that the note belongs to the authenticated user.
+    #note = get_object_or_404(Note, pk=note_id, owner=request.user)
+
+    return HttpResponse(
+    f"Logged in as: {request.user.username}\n"
+    f"Note owner: {note.owner.username}\n"
+    f"Note ID: {note.id}\n"
+    f"Content: {note.content}",
+    content_type='text/plain'
+)
