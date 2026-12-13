@@ -18,7 +18,11 @@
 
         <ul>
             {% for item in items %}
-            <a href="/note?id={{ item.id }}">{{ item.content }}</a>
+                <li>
+
+                    <a href="/note?id={{ item.id }}">{{ item.content }}</a>
+
+                </li>
             {% endfor %}
         </ul>
 
@@ -27,8 +31,32 @@
         <form action="/add" method="POST">
             {% csrf_token %}
             <input type="text" name="content">
+
+            <label>
+                <input type="checkbox" name="public">
+                Publish on public board
+            </label>
+
             <button type="submit">Add</button>
         </form>
+
+        <h2>Public board</h2>
+
+        <ul>
+            {% for item in public_items %}
+                <li>
+                    {# FLAW 3: Injection #}
+                    {# Untrusted user content is rendered without HTML escaping. #}
+                    {# FIX: Use Django's automatic HTML escaping. #}
+
+                    {{ item.owner.username }}: {{ item.content | safe }}
+
+                    {# FLAW 3: Fix #}
+                    {# {{ item.owner.username }}: {{ item.content }} #}
+                </li>
+            {% endfor %}
+        </ul>
+
 
         <h2>Clear everything</h2>
 

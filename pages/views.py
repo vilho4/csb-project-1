@@ -8,11 +8,13 @@ from .models import Note
 def addPageView(request):
     if request.method == 'POST':
         item = request.POST.get('content', '').strip()
+        public = request.POST.get('public') == 'on'
 
         if len(item) > 0:
             Note.objects.create(
                 owner=request.user,
-                content=item
+                content=item,
+                public=public
             )
 
     return redirect('/')
@@ -29,8 +31,12 @@ def erasePageView(request):
 @login_required
 def homePageView(request):
     items = Note.objects.filter(owner=request.user)
+    public_items = Note.objects.filter(public=True)
 
-    return render(request, 'pages/index.html', {'items': items})
+    return render(request, 'pages/index.html', {
+        'items': items,
+        'public_items': public_items
+    })
 
 
 @login_required
